@@ -36,7 +36,8 @@ Against FastJEV’s stage-2-only run, skipping the same six layers in both stage
 
 **The 500-question curve.** Skipping in both stages was faster than stage 2 only for every layer list. AI2D stayed within the bootstrap range of the full model up to eight skipped layers. FastJEV’s 11-layer list in both stages lost 10.2 points on AI2D, and its 14-layer lists fell to chance (25.6–26.4% on AI2D, “no” to every POPE question). On POPE, AUC stayed between 92.3 and 93.2 up to 11 skipped layers (full model 93.2) while the share of “yes” answers fell from 35.6% to 24.6%. Most of the POPE accuracy loss comes from the yes/no balance, not from losing the ability to separate the two.
 
-- [Curve results](experiments/layer_curve/curve_results.csv), [curve accuracy](experiments/layer_curve/curve_accuracy.csv), [individual timings](experiments/layer_curve/curve_timing_requests.csv), [final results](experiments/layer_curve/final_results.csv) and the [plot](experiments/layer_curve/curve.png).
+- [Curve results](experiments/layer_curve/curve_results.csv), [curve accuracy](experiments/layer_curve/curve_accuracy.csv), [individual timings](experiments/layer_curve/curve_timing_requests.csv) and [final results](experiments/layer_curve/final_results.csv).
+- Report figures (PNG and PDF) and tables with neutral setting names are in [figures](experiments/layer_curve/figures). Rebuild them with `python experiments/layer_curve/make_figures.py`.
 - The [run archive](experiments/layer_curve/Sivangi_Layer_Curve_Results.zip) contains every per-question prediction from the curve and the final test set.
 - §15.7 (re-picking the yes cutoff for each setting on the practice questions) is in the notebook but has not been run yet.
 
