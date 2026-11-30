@@ -2,6 +2,12 @@
 
 Sivangi Chatterjee, Amit Ramasubramanian, Tien Dee Lin
 
+## C1: Answer several questions about one photo
+
+We measured 16 POPE questions per photo on 40 photos (640 questions) using a Tesla T4. We grouped 1, 2, 4, 8 or 16 questions about the same photo into each request. With six layers skipped in both stages, going from 1 to 16 questions per request reduced median time per question from 126.8 to 20.8 ms. The median speedup across paired photos was 6.41X against the same model answering one question at a time, and 7.77X against the full model answering one at a time. All 640 yes/no answers matched the same model’s one-at-a-time answers at 16 per request. Each request started with a cold model cache.
+
+The [executed C1 notebook](Tien_Dee_C1_Colab.ipynb) includes the setup and benchmark. The [results table](experiments/c1_packing/c1_summary.csv) and [plot](experiments/c1_packing/c1_plot.png) cover all three model settings. The [full run archive](experiments/c1_packing/C1_Packing_Results.zip) includes 3,720 request timings, 9,600 predictions and the exact photo and question IDs.
+
 ## Which layers can we skip?
 
 Section 14 of [Tien Dee’s executed notebook](Tien_Dee_Layer_Selection_Colab.ipynb) builds on [Amit’s iteration 5](iter5_probe_wanda_colab%282%29.ipynb). We skipped one layer at a time, counted how many practice answers changed from the full model, then tried the top 2, 4, 6 and 8 layers together. Each practice set contains 600 questions.
