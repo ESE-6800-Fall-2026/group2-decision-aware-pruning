@@ -1,10 +1,54 @@
-# OmniJev baseline
+# Decision-aware pruning for OmniJev
 
 Sivangi Chatterjee, Amit Ramasubramanian, Tien Dee Lin
 
-One notebook for running the downloaded OmniJev-0.8B model locally in VS Code.
+## Which layers can we skip?
 
-## Use it
+Section 14 of [Tien Dee’s executed notebook](Tien_Dee_Layer_Selection_Colab.ipynb) builds on [Amit’s iteration 5](iter5_probe_wanda_colab%282%29.ipynb). We skipped one layer at a time, counted how many practice answers changed from the full model, then tried the top 2, 4, 6 and 8 layers together. Each practice set contains 600 questions.
+
+For the six-layer comparison, the ranking replaced layer 16 with layer 22. When skipping those layers in both stages, AI2D accuracy went from 62.2% to 63.2% and POPE accuracy went from 78.6% to 78.0%. Median time per question went from 152.5 to 149.3 ms on AI2D and from 142.4 to 138.9 ms on POPE. Accuracy used 500 held-out questions per dataset. Timing used 40 questions per dataset on the same T4.
+
+- Find the layer IDs for each count in [chosen_layers.json](experiments/layer_selection/chosen_layers.json).
+- Compare [individual layers](experiments/layer_selection/practice_layer_ranking.csv), [group accuracy on practice questions](experiments/layer_selection/practice_layer_groups.csv), and [all five settings on held-out questions](experiments/layer_selection/held_out_results.csv).
+- The [full run archive](experiments/layer_selection/Tien_Dee_Layer_Selection_Results.zip) contains the 29,000 per-question predictions, 400 individual timings, original split IDs, model revisions, and verification summary. Both splits came from the public test files. For a larger held-out evaluation, exclude the practice questions and the POPE photos used for practice.
+
+### Reproduce the run in Colab
+
+1. Open the [notebook in Google Colab](https://colab.research.google.com/github/sivangichatterjee/Decision-Aware-Pruning-for-Efficient-Typed-Decision-Models/blob/tien-dee-layer-selection/Tien_Dee_Layer_Selection_Colab.ipynb) and choose a T4 GPU. If Colab cannot open the GitHub link, download the notebook from this branch and use **File → Upload notebook** in Colab. Leave `QUICK = False`. Set `SAVE_TO_DRIVE = True` in §0 if you want checkpoints to survive a VM reset.
+2. Run §§0–3 and the **first code cell of §4**. If Colab needs a kernel restart after installing packages, rerun §0, then resume at the imports cell in §1.
+3. Jump to **§14** and run its cells in order. The first code cell sets the candidate layers and group sizes. The recorded T4 run took about 94 minutes from the first practice prediction through final timing, plus setup time.
+
+The notebook prints the output directory in §14. The archive’s `run_identity.json` records the exact question IDs for comparison if the upstream datasets change.
+
+## How many layers can we skip?
+
+Section 15 of [Sivangi’s notebook](Sivangi_Layer_Curve_Colab.ipynb) compares 17 settings on one Colab T4 (FP16): the full model, Tien Dee’s 2, 4, 6 and 8-layer lists, and FastJEV’s 6, 8, 11 and 14-layer lists. Each list skips its layers either only while scoring the answer options (stage 2, as in FastJEV) or also while reading the image and question (both stages). Accuracy uses the same 500 AI2D and 500 POPE held-out questions as above. Timing interleaves all settings on 40 questions per dataset after three warm-up questions.
+
+**Final test set.** Every remaining test question not used for practice, calibration or the 500-question curve: 1,924 AI2D and 5,152 POPE questions (POPE also excludes every practice photo). Differences are in percentage points with 95% paired bootstrap ranges.
+
+| Setting | AI2D vs full model | POPE vs full model | Speedup AI2D / POPE |
+| --- | ---: | ---: | ---: |
+| Full model | 60.24% | 83.75% | 1.00 / 1.00 |
+| FastJEV 6, stage 2 only | −0.68 [−1.72, +0.31] | −1.16 [−1.49, −0.85] | 1.13 / 1.09 |
+| FastJEV 6, both stages | +0.00 [−0.99, +1.04] | −1.44 [−1.81, −1.11] | 1.24 / 1.24 |
+
+Against FastJEV’s stage-2-only run, skipping the same six layers in both stages changes AI2D by +0.68 [−0.05, +1.46] and POPE by −0.27 [−0.45, −0.12].
+
+**The 500-question curve.** Skipping in both stages was faster than stage 2 only for every layer list. AI2D stayed within the bootstrap range of the full model up to eight skipped layers. FastJEV’s 11-layer list in both stages lost 10.2 points on AI2D, and its 14-layer lists fell to chance (25.6–26.4% on AI2D, “no” to every POPE question). On POPE, AUC stayed between 92.3 and 93.2 up to 11 skipped layers (full model 93.2) while the share of “yes” answers fell from 35.6% to 24.6%. Most of the POPE accuracy loss comes from the yes/no balance, not from losing the ability to separate the two.
+
+- [Curve results](experiments/layer_curve/curve_results.csv), [curve accuracy](experiments/layer_curve/curve_accuracy.csv), [individual timings](experiments/layer_curve/curve_timing_requests.csv), [final results](experiments/layer_curve/final_results.csv) and the [plot](experiments/layer_curve/curve.png).
+- The [run archive](experiments/layer_curve/Sivangi_Layer_Curve_Results.zip) contains every per-question prediction from the curve and the final test set.
+- §15.7 (re-picking the yes cutoff for each setting on the practice questions) is in the notebook but has not been run yet.
+
+### Reproduce the run in Colab
+
+1. Open the [notebook in Google Colab](https://colab.research.google.com/github/sivangichatterjee/Decision-Aware-Pruning-for-Efficient-Typed-Decision-Models/blob/sivangi-layer-curve/Sivangi_Layer_Curve_Colab.ipynb) and choose a GPU (the recorded run used a T4). §0 saves weights and predictions to Google Drive, so a disconnected run resumes where it stopped.
+2. Run §0, both cells of §1, §2, §3 and the **first code cell of §4**. Skip §§5–14.
+3. Run §15 from top to bottom. §15.2 and §15.5b are the long cells and take hours on a T4.
+
+## Local OmniJev baseline
+
+This earlier notebook runs the downloaded OmniJev-0.8B model in VS Code.
 
 1. Open `OmniJev_Baseline.ipynb` in VS Code.
 2. Use the project **.venv (Python 3.13.0)** kernel at the top right.
@@ -16,7 +60,7 @@ own text. The weights and Python packages are already installed on the prepared
 Mac. Output uses ordinary tables; no widgets or separate JupyterLab server are
 needed.
 
-## Supporting files
+### Supporting files
 
 - `omnijev_demo.py`: loads the local model and runs classification.
 - `download_models.py`: downloads the pinned model files for a new checkout.
