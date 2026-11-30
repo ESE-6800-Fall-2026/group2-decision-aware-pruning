@@ -1,8 +1,10 @@
-"""Report and slide figures for the layer-count curve.
+"""Report and slide figures for the layer-count curve and the C1 packing benchmark.
 
 Reads curve_results.csv, final_results.csv and the per-question predictions in
 Sivangi_Layer_Curve_Results.zip (all in this folder). Writes PNG (300 dpi) and
 PDF figures plus two tables with neutral setting names to figures/.
+Also reads ../c1_packing/c1_summary.csv and writes the C1 figure, in the same
+colors, to ../c1_packing/figures/.
 
 Run from the repository root:
     python experiments/layer_curve/make_figures.py
@@ -21,6 +23,8 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "figures"
+C1_CSV = HERE.parent / "c1_packing" / "c1_summary.csv"
+C1_OUT = HERE.parent / "c1_packing" / "figures"
 
 # Two series colors (validated for colorblind separation and contrast), neutral inks.
 BOTH, SCORING = "#2a78d6", "#eb6834"
@@ -71,7 +75,7 @@ def series_label(key):
 
 def save(fig, name):
     fig.savefig(OUT / f"{name}.png", dpi=300, facecolor=SURFACE, bbox_inches="tight")
-    fig.savefig(OUT / f"{name}.pdf", facecolor=SURFACE, bbox_inches="tight")
+    fig.savefig(OUT / f"{name}.pdf", facecolor=SURFACE, bbox_inches="tight", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -91,6 +95,53 @@ def curve_lines(ax, data, ds, x, y, full_x=None, ranges=None, series=SERIES):
             ax.vlines(part[x], part[lo], part[hi], color=st["color"], lw=0.9, alpha=0.6, zorder=2)
     ax.plot([full[full_x if full_x else x]], [full[y]], marker="D", ms=6, color=INK, ls="none",
             label="Full model", zorder=4)
+
+
+def c1_figure():
+    """Answering several questions about the same photo in one pass (C1), same colors as above."""
+    if not C1_CSV.exists():
+        print("Skipping the C1 figure:", C1_CSV, "not found")
+        return
+    C1_OUT.mkdir(exist_ok=True)
+    c1 = pd.read_csv(C1_CSV)
+    ks = sorted(c1.questions_per_pass.unique())
+    styles = {  # legend order
+        "FastJEV 6, both stages": ("Both stages (ours) · FastJEV 6 layers",
+                                   dict(color=BOTH, ls="-", marker="s", mfc=BOTH)),
+        "FastJEV 6, stage 2 only": ("Answer scoring only (FastJEV) · FastJEV 6 layers",
+                                    dict(color=SCORING, ls="-", marker="s", mfc=SURFACE)),
+        "Full model": ("Full model", dict(color=INK, ls="-", marker="D", mfc=INK)),
+    }
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    for setting, (label, st) in styles.items():
+        d = c1[c1.setting == setting].sort_values("questions_per_pass")
+        for ax, col in zip(axes, ("ms_per_question", "speedup_vs_full_model_one_at_a_time")):
+            ax.plot(d.questions_per_pass, d[col], lw=1.6, ms=5.5, mec=st["color"], mew=1.4,
+                    label=label, zorder=3, **st)
+        last = d.iloc[-1]
+        axes[1].annotate(f"{last.speedup_vs_full_model_one_at_a_time:.2f}×",
+                         (last.questions_per_pass, last.speedup_vs_full_model_one_at_a_time),
+                         textcoords="offset points", xytext=(7, 0), va="center", fontsize=7, color=INK)
+        if setting == "FastJEV 6, both stages":
+            axes[0].annotate(f"{last.ms_per_question:.1f} ms", (last.questions_per_pass, last.ms_per_question),
+                             textcoords="offset points", xytext=(0, -12), ha="center", fontsize=7, color=INK)
+    for ax, title, ylabel in zip(axes, ("Time per question", "Speedup vs full model, one question at a time"),
+                                 ("Milliseconds", "Speedup (×)")):
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(ks)
+        ax.set_xticklabels([str(k) for k in ks])
+        ax.set_xlim(ks[0] / 1.3, ks[-1] * 1.6)
+        style_axes(ax, title, "Questions about the same photo per pass", ylabel)
+    axes[0].set_ylim(0, None)
+    axes[0].text(0.98, 0.97, f"{int(c1.photos.max())} POPE photos, 16 questions each, {c1.gpu.iloc[0]}",
+                 transform=axes[0].transAxes, ha="right", va="top", fontsize=6.5, color=INK2)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False,
+               bbox_to_anchor=(0.5, -0.12))
+    fig.tight_layout()
+    fig.savefig(C1_OUT / "fig_c1_packing.png", dpi=300, facecolor=SURFACE, bbox_inches="tight")
+    fig.savefig(C1_OUT / "fig_c1_packing.pdf", facecolor=SURFACE, bbox_inches="tight", metadata={"CreationDate": None})
+    plt.close(fig)
+    print("Wrote", sorted(p.name for p in C1_OUT.iterdir()))
 
 
 def main():
@@ -214,6 +265,7 @@ def main():
     f = final.assign(setting=final.setting.map(names))
     f.drop(columns=["gpu"]).to_csv(OUT / "final_table.csv", index=False)
     print("Wrote", sorted(p.name for p in OUT.iterdir()))
+    c1_figure()
 
 
 if __name__ == "__main__":
