@@ -8,6 +8,8 @@ We measured 16 POPE questions per photo on 40 photos (640 questions) using a Tes
 
 The [executed C1 notebook](Tien_Dee_C1_Colab.ipynb) includes the setup and benchmark. The [results table](experiments/c1_packing/c1_summary.csv) and [plot](experiments/c1_packing/c1_plot.png) cover all three model settings. The [full run archive](experiments/c1_packing/C1_Packing_Results.zip) includes 3,720 request timings, 9,600 predictions and the exact photo and question IDs.
 
+A report version of the plot, in the same colors as the layer-count figures, is in [figures](experiments/c1_packing/figures) as PNG and PDF. Rebuild it with `python experiments/layer_curve/make_figures.py`.
+
 ## Which layers can we skip?
 
 Section 14 of [Tien Dee’s executed notebook](Tien_Dee_Layer_Selection_Colab.ipynb) builds on [Amit’s iteration 5](iter5_probe_wanda_colab%282%29.ipynb). We skipped one layer at a time, counted how many practice answers changed from the full model, then tried the top 2, 4, 6 and 8 layers together. Each practice set contains 600 questions.
