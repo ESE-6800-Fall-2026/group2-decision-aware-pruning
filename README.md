@@ -8,6 +8,8 @@ We measured 16 POPE questions per photo on 40 photos (640 questions) using a Tes
 
 The [executed C1 notebook](Tien_Dee_C1_Colab.ipynb) includes the setup and benchmark. The [results table](experiments/c1_packing/c1_summary.csv) and [plot](experiments/c1_packing/c1_plot.png) cover all three model settings. The [full run archive](experiments/c1_packing/C1_Packing_Results.zip) includes 3,720 request timings, 9,600 predictions and the exact photo and question IDs.
 
+A report version of the plot, in the same colors as the layer-count figures, is in [figures](experiments/c1_packing/figures) as PNG and PDF. Rebuild it with `python experiments/layer_curve/make_figures.py`.
+
 ## Which layers can we skip?
 
 Section 14 of [Tien Dee’s executed notebook](Tien_Dee_Layer_Selection_Colab.ipynb) builds on [Amit’s iteration 5](iter5_probe_wanda_colab%282%29.ipynb). We skipped one layer at a time, counted how many practice answers changed from the full model, then tried the top 2, 4, 6 and 8 layers together. Each practice set contains 600 questions.
@@ -42,7 +44,8 @@ Against FastJEV’s stage-2-only run, skipping the same six layers in both stage
 
 **The 500-question curve.** Skipping in both stages was faster than stage 2 only for every layer list. AI2D stayed within the bootstrap range of the full model up to eight skipped layers. FastJEV’s 11-layer list in both stages lost 10.2 points on AI2D, and its 14-layer lists fell to chance (25.6–26.4% on AI2D, “no” to every POPE question). On POPE, AUC stayed between 92.3 and 93.2 up to 11 skipped layers (full model 93.2) while the share of “yes” answers fell from 35.6% to 24.6%. Most of the POPE accuracy loss comes from the yes/no balance, not from losing the ability to separate the two.
 
-- [Curve results](experiments/layer_curve/curve_results.csv), [curve accuracy](experiments/layer_curve/curve_accuracy.csv), [individual timings](experiments/layer_curve/curve_timing_requests.csv), [final results](experiments/layer_curve/final_results.csv) and the [plot](experiments/layer_curve/curve.png).
+- [Curve results](experiments/layer_curve/curve_results.csv), [curve accuracy](experiments/layer_curve/curve_accuracy.csv), [individual timings](experiments/layer_curve/curve_timing_requests.csv) and [final results](experiments/layer_curve/final_results.csv).
+- Report figures (PNG and PDF) and tables with neutral setting names are in [figures](experiments/layer_curve/figures). Rebuild them with `python experiments/layer_curve/make_figures.py`.
 - The [run archive](experiments/layer_curve/Sivangi_Layer_Curve_Results.zip) contains every per-question prediction from the curve and the final test set.
 - §15.7 (re-picking the yes cutoff for each setting on the practice questions) is in the notebook but has not been run yet.
 

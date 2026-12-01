@@ -64,10 +64,9 @@ POPE is scored after removing each configuration's yes/no bias with an offset fi
 
 * **Held-out test of D and F** (`iter9_framework_colab.ipynb` with `RUN_TEST = True`, ~1.5 h on a T4). Decide before any test
   data is read whether to use all ~7,700 POPE test questions instead of 2,000 (more power, ~+1.5 h).
-* **C2, reusing a picture's saved state across questions about it** (`iter9_c2_colab.ipynb`, **do not run as is**). A review
-  found it is established serving engineering (Marconi, MLSys 2025; SGLang; vLLM), not a new method, and this version adds an
-  extra forward pass that props up our lead. Done properly it will probably shrink our advantage over FastJEV, so it is a
-  robustness check for the report, not a contribution.
+* **C2 (reusing a picture's saved state) has been run** (development split only); see `C2_RESULTS.md`. Reuse is exact and gives about 1.95x on its
+  own, but it is established serving engineering (Marconi, MLSys 2025; SGLang; vLLM), not a contribution. Given prefix skipping
+  and compensation, FastJEV 6 matches our ranked mask under reuse.
 * **Disclosure:** iteration 6 generated test-split rows for dense, FastJEV 6 and FastJEV 6 + prefix + compensation. None of
   them is D or one of D's comparators.
 
@@ -77,9 +76,12 @@ POPE is scored after removing each configuration's yes/no bias with an offset fi
 |---|---|
 | `iter6_framework_colab.ipynb` … `iter9_framework_colab.ipynb` (repo root) | the notebooks, without outputs |
 | `iter8_framework_colab.ipynb` | built but never run; superseded by iteration 9 |
-| `iter9_c2_colab.ipynb` | C2 experiment; not run, needs the changes above first |
+| `iter9_c2_colab.ipynb` | C2 experiment (fused design: one forward per reused request) |
+| `modal_c2.py` (repo root) | optional launcher to run the C2 notebook on a Modal T4 |
 | `iteration_results/iter6_run_outputs.ipynb` | iteration 6 as run on the T4, with outputs |
 | `iteration_results/iter7_run_outputs.ipynb` | iteration 7 as run, with outputs |
 | `iteration_results/iter9_dev_run_outputs.ipynb` | iteration 9 development stage as run, with outputs (source of every number above) |
+| `iteration_results/iter9_c2_run_outputs.ipynb` | C2 as run on a T4, with outputs (source of `C2_RESULTS.md`) |
+| `iteration_results/C2_RESULTS.md` | C2 results summary |
 
 Raw rows, timings, probes and the pre-registration are on the shared Drive under `ese6800_omnijev/results/`.
